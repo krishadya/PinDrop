@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download PinDrop</title>
+<meta name="description" content="Download PinDrop for Mac and set it up in a few minutes.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { document.documentElement.dataset.theme = 'light' }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bar"><a class="brand" href="./"><img src="img/logo.png" width="40" height="40" alt="">PinDrop</a><a class="code" href="https://github.com/krishadya/PinDrop">GitHub</a></div>
+<main class="setup">
+  <h1>Get PinDrop running</h1>
+  <p>You only do this once. You need macOS 26, an iPhone with iOS 17.4 or later, and its cable.</p>
+  <a class="download" href="https://github.com/krishadya/PinDrop/releases/latest/download/PinDrop.zip">Download PinDrop</a>
+  <ol>
+    <li><h3>Open PinDrop</h3><p>Move it to Applications and open it. If macOS stops it, go to System Settings, then Privacy &amp; Security, and choose Open Anyway.</p></li>
+    <li><h3>Plug in your iPhone</h3><p>Unlock it and tap Trust when it asks about this Mac.</p></li>
+    <li><h3>Turn on Developer Mode</h3><p>On your iPhone, open Settings, then Privacy &amp; Security, then Developer Mode. Your iPhone restarts once. After that, PinDrop spends about a minute setting it up.</p></li>
+    <li><h3>Pick a place</h3><p>Click the map and press Set Location. Reset brings your iPhone back.</p></li>
+  </ol>
+  <aside><p>Apps can tell when a location is simulated, and some games and services ban accounts for it.</p></aside>
+</main>
+</body>
+</html>
