@@ -8,6 +8,13 @@ nonisolated enum IPhoneHelper {
 
     struct Check: Codable, Equatable { let isDeveloperModeOn, hasSupportFile: Bool }
 
+    /// False when the device needs PinDrop to lead it along the route.
+    struct RouteAnswer: Codable { let goesAlone: Bool }
+
+    static let noAnswer = "Your device didn't answer."
+    /// Closed at the end, so the iPhone knows PinDrop is done.
+    nonisolated(unsafe) private static var tunnels: [OpaquePointer] = []
+
     private struct Problem: Error { let message: String }
 
     static func run(_ arguments: [String]) {
@@ -19,16 +26,37 @@ nonisolated enum IPhoneHelper {
         }
         if let i = arguments.firstIndex(of: "--timeout"), i + 1 < arguments.count { arguments.removeSubrange(i...(i + 1)) }
         func answer(_ data: Data) { if let output { try? data.write(to: URL(filePath: output)) } }
-        do {
-            answer(try perform(arguments))
-            exit(0)
-        } catch {
-            let message = (error as? Problem)?.message ?? "PinDrop couldn't talk to your device."
+        func refuse(_ message: String) {
             // The same shape as devicectl's answers, so both are read the same way.
             let reply = ["error": ["userInfo": ["NSLocalizedDescription": ["string": message]]]]
             answer((try? JSONSerialization.data(withJSONObject: reply)) ?? Data())
+        }
+        onSilence = { refuse(noAnswer) }
+        do {
+            answer(try perform(arguments))
+            hangUp()
+            exit(0)
+        } catch {
+            refuse((error as? Problem)?.message ?? "PinDrop couldn't talk to your device.")
+            hangUp()
             exit(1)
         }
+    }
+
+    nonisolated(unsafe) private static var onSilence: () -> Void = {}
+
+    /// An iPhone normally answers within a second. The library itself would wait forever.
+    private static func limitTime() {
+        Thread.detachNewThread {
+            Thread.sleep(forTimeInterval: 10)
+            onSilence()
+            exit(1)
+        }
+    }
+
+    private static func hangUp() {
+        for tunnel in tunnels { idevice_error_free(adapter_close(tunnel)) }
+        tunnels = []
     }
 
     private static func perform(_ arguments: [String]) throws -> Data {
@@ -44,9 +72,17 @@ nonisolated enum IPhoneHelper {
             try device.load(URL(filePath: arguments[3]), asCryptex: arguments[2] == SupportFile.Kind.cryptex.rawValue, chip: chip)
         case "set" where arguments.count == 4:
             guard let latitude = Double(arguments[2]), let longitude = Double(arguments[3]) else { throw Problem(message: "Missing arguments.") }
-            try device.location().set(latitude, longitude)
+            limitTime()
+            if let program = try device.program() { try program.set(latitude, longitude) } else { try device.location().set(latitude, longitude) }
         case "clear":
-            try device.location().clear()
+            limitTime()
+            if let program = try device.program() { try program.clear() } else { try device.location().clear() }
+        case "route" where arguments.count == 3:
+            limitTime()
+            let route = try JSONDecoder().decode(RoutePlan.File.self, from: Data(contentsOf: URL(filePath: arguments[2])))
+            let program = try device.program()
+            try program?.follow(route)
+            return try JSONEncoder().encode(RouteAnswer(goesAlone: program != nil))
         case "follow" where arguments.count == 3:
             try follow(Data(contentsOf: URL(filePath: arguments[2])), with: device.location())
         default:
@@ -104,7 +140,7 @@ nonisolated enum IPhoneHelper {
         return made
     }
 
-    // The helper ends right after its one job, so what it opens is left for macOS to clean up.
+    // The helper ends right after its one job, so its memory is left for macOS to clean up.
     private struct Connection {
         let provider: OpaquePointer
 
@@ -159,8 +195,20 @@ nonisolated enum IPhoneHelper {
             var port: UInt16 = 0
             try attempt(core_device_proxy_get_server_rsd_port(proxy, &port))
             let adapter = try make { core_device_proxy_create_tcp_adapter(proxy, $0) }
+            tunnels.append(adapter)
             let stream = try make { adapter_connect(adapter, port, $0) }
             return (adapter, try make { rsd_handshake_new(stream, $0) })
+        }
+
+        /// Nil when the device doesn't have Apple's location program.
+        func program() throws -> LocationProgram? {
+            let tunnel = try tunnel()
+            var info: UnsafeMutablePointer<CRsdService>?
+            let problem = rsd_get_service_info(tunnel.handshake, LocationProgram.service, &info)
+            idevice_error_free(problem)
+            guard problem == nil, let info else { return nil }
+            defer { rsd_free_service(info) }
+            return try LocationProgram(stream: make { adapter_connect(tunnel.adapter, info.pointee.port, $0) })
         }
 
         func location() throws -> Location {

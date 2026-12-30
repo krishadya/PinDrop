@@ -1,7 +1,7 @@
 import Foundation
 
-/// Keeps one helper running while the iPhone follows a route. The iPhone only gets one spot at a time
-/// this way, so PinDrop has to stay open until it arrives.
+/// For devices without Apple's location program. Keeps one helper running while the iPhone follows a route.
+/// It only gets one spot at a time this way, so PinDrop has to stay open until it arrives.
 actor RouteRunner {
     private var process: Process?
     private var end: Task<Bool, Never>?

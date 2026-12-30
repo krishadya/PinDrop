@@ -5,6 +5,7 @@ struct PinDropApp: App {
     /// Such a run keeps its own list of places.
     /// Start with `-withoutXcode YES` to try the app as if Xcode were not installed.
     @State private var app: AppModel
+    @State private var updates: Updates
     @AppStorage(Appearance.key) private var appearance = Appearance.system
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
 
@@ -15,17 +16,23 @@ struct PinDropApp: App {
         _app = State(initialValue: model)
         // Keeps going while the window is closed, for the menu bar.
         Task { await model.watch() }
+        let updates = Updates()
+        _updates = State(initialValue: updates)
+        Task { await updates.watch() }
     }
 
     var body: some Scene {
         Window("PinDrop", id: "main") {
-            RootView(app: app, delegate: delegate)
+            RootView(app: app, delegate: delegate, updates: updates)
                 .frame(minWidth: 820, minHeight: 600)
                 .onChange(of: appearance, initial: true) { appearance.apply() }
         }
         .defaultSize(width: 1080, height: 720)
         .windowStyle(.hiddenTitleBar)
         .commands {
+            CommandGroup(after: .appInfo) {
+                Button("Check for Updates…") { Task { await updates.checkNow() } }
+            }
             CommandGroup(before: .toolbar) {
                 Picker("Appearance", selection: $appearance) {
                     ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
@@ -66,6 +73,7 @@ struct PinDropApp: App {
 struct RootView: View {
     let app: AppModel
     let delegate: AppDelegate
+    let updates: Updates
     @Environment(\.openWindow) private var openWindow
     private enum Screen { case opening, connect, map }
     @State private var screen = Screen.opening
@@ -92,6 +100,13 @@ struct RootView: View {
             case .map:
                 MapScreen(app: app)
                     .transition(.opacity)
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if screen != .opening {
+                // On the map it goes below the iPhone's name.
+                UpdateNotice(updates: updates)
+                    .padding(.top, screen == .map ? 48 : 0).padding(.trailing, 18)
             }
         }
         .onChange(of: app.usesWiFi) {
