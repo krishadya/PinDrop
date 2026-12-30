@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/logo.png" width="96" alt="PinDrop logo, a red and white paper plane pointing down"></p>
 <h1 align="center">PinDrop</h1>
 <p align="center">A Mac app that sets your iPhone's location.<br>Pick a spot on the map, press one button, and press another to go back.</p>
-<p align="center"><a href="https://krishadya.github.io/PinDrop/">Try the demo</a></p>
+<p align="center"><a href="https://krishadya.github.io/PinDrop/">Website</a></p>
 
 ![PinDrop planning a bike ride across Paris, from the Eiffel Tower to the Louvre](docs/screenshots/route.png)
 
