@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>NSLocationUsageDescription</key><string>PinDrop uses your Mac's location to show where your iPhone really is, and to fly it home when you reset.</string>
+<key>NSLocationWhenInUseUsageDescription</key><string>PinDrop uses your Mac's location to show where your iPhone really is, and to fly it home when you reset.</string>
+</dict></plist>

@@ -1,0 +1,98 @@
+import SwiftUI
+
+struct PinDropApp: App {
+    /// Start with `-simulator <id>` to use a simulator instead of a real iPhone.
+    /// Such a run keeps its own list of places.
+    /// Start with `-withoutXcode YES` to try the app as if Xcode were not installed.
+    @State private var app: AppModel
+    @AppStorage(Appearance.key) private var appearance = Appearance.system
+    @NSApplicationDelegateAdaptor private var delegate: AppDelegate
+
+    init() {
+        let simulator = UserDefaults.standard.string(forKey: "simulator")
+        let model = AppModel(devices: DeviceService(simulatorID: simulator, avoidsXcode: UserDefaults.standard.bool(forKey: "withoutXcode")),
+                             places: PlacesStore(file: PlacesStore.defaultFile(named: simulator == nil ? "places" : "places-simulator")))
+        _app = State(initialValue: model)
+        // Keeps going while the window is closed, for the menu bar.
+        Task { await model.watch() }
+    }
+
+    var body: some Scene {
+        Window("PinDrop", id: "main") {
+            RootView(app: app, delegate: delegate)
+                .frame(minWidth: 820, minHeight: 600)
+                .onChange(of: appearance, initial: true) { appearance.apply() }
+        }
+        .defaultSize(width: 1080, height: 720)
+        .windowStyle(.hiddenTitleBar)
+        .commands {
+            CommandGroup(before: .toolbar) {
+                Picker("Appearance", selection: $appearance) {
+                    ForEach(Appearance.allCases) { Text($0.rawValue).tag($0) }
+                }
+            }
+            CommandMenu("Location") {
+                Button("Set Location") { app.setLocation() }
+                    .keyboardShortcut(.return).disabled(!app.canSet)
+                Button("Reset to Real Location") { app.reset() }
+                    .keyboardShortcut("r").disabled(!app.canReset)
+                Divider()
+                Button(app.savable.map(app.places.isSaved) ?? false ? "Remove from Saved" : "Save Place") {
+                    if let place = app.savable { app.places.toggleSaved(place) }
+                }
+                .keyboardShortcut("d").disabled(app.savable == nil)
+            }
+        }
+
+        // Read here, not in the label: the menu bar only redraws its icon when the scene updates.
+        let place = app.setPlace
+        MenuBarExtra {
+            MenuBarPanel(app: app)
+        } label: {
+            MenuBarIcon(place: place)
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+struct RootView: View {
+    let app: AppModel
+    let delegate: AppDelegate
+    @Environment(\.openWindow) private var openWindow
+    private enum Screen { case opening, connect, map }
+    @State private var screen = Screen.opening
+    @AppStorage("hasConnected") private var hasConnected = false
+
+    var body: some View {
+        ZStack {
+            switch screen {
+            case .opening:
+                LaunchView {
+                    guard screen == .opening else { return }
+                    // The full connection scene is for the first time, or when something is missing.
+                    show(hasConnected && app.status.readyPhone != nil ? .map : .connect)
+                }
+                .transition(.opacity)
+            case .connect:
+                ConnectScreen(status: app.status, problem: app.setupProblem) {
+                    hasConnected = true
+                    show(.map)
+                }
+                .transition(.opacity.combined(with: .scale(scale: 1.04)))
+            case .map:
+                MapScreen(app: app)
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            if app.hasShownMap { screen = .map }
+            delegate.app = app
+            delegate.showWindow = { [openWindow] in openWindow(id: "main") }
+        }
+    }
+
+    private func show(_ next: Screen) {
+        if next == .map { app.hasShownMap = true }
+        withAnimation(.smooth(duration: 0.5)) { screen = next }
+    }
+}

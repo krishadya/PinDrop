@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinDrop: set your iPhone's location from your Mac</title>
+<meta name="description" content="A free Mac app that sets your iPhone's location. Pick a place, send your iPhone there, and bring it back with one click.">
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script>
+  try { document.documentElement.dataset.theme = localStorage.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') } catch { document.documentElement.dataset.theme = 'light' }
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <svg id="map" class="map" viewBox="0 0 1600 900" preserveAspectRatio="xMinYMid slice" role="img" aria-label="Demo: an iPhone moving around a drawn map of the Marina in San Francisco"></svg>
+
+  <div class="bar">
+    <span class="brand"><img src="img/logo.png" width="40" height="40" alt="">PinDrop</span>
+    <a class="code" href="https://github.com/krishadya/PinDrop">GitHub</a>
+  </div>
+
+  <button id="lamp" class="lamp" aria-label="Dark mode" aria-pressed="false">
+    <svg viewBox="0 0 96 150" width="96" height="150" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow"><stop offset=".25" stop-color="#ffcc61" stop-opacity=".8"/><stop offset="1" stop-color="#ffc259" stop-opacity="0"/></radialGradient>
+        <linearGradient id="steel"><stop stop-color="#212629"/><stop offset=".24" stop-color="#808a8a"/><stop offset=".5" stop-color="#303638"/><stop offset="1" stop-color="#1c1f21"/></linearGradient>
+      </defs>
+      <circle class="glow" cx="48" cy="80" r="46" fill="url(#glow)"/>
+      <path class="glass" d="M39 48C39 62 27 68 27 81a21 21 0 0 0 42 0C69 68 57 62 57 48Z"/>
+      <path class="wire" d="M44 54 40 75l5-4 3 5 3-5 5 4-4-21" fill="none" stroke="#444" stroke-width="1.2"/>
+      <path d="M48 0v18" stroke="#6b7078" stroke-width="3"/>
+      <g class="chain"><path d="M21 31v70" stroke="#d6a44c" stroke-width="2.8" stroke-linecap="round" stroke-dasharray=".1 3.7"/><path d="M17 108v-4a4 4 0 0 1 8 0v4Z" fill="#d6a44c"/></g>
+      <g fill="url(#steel)"><rect x="19" y="27" width="19" height="4.5" rx="2"/><rect x="43.500" y="14" width="9" height="5" rx="1.500"/><path d="M36 31v-3a9 9 0 0 1 9-9h6a9 9 0 0 1 9 9v3Z"/><rect x="35" y="31" width="26" height="3" rx="1.500"/><rect x="36.500" y="34" width="23" height="11"/><rect x="35.500" y="44" width="25" height="3" rx="1.500"/></g>
+      <rect x="37.500" y="47" width="21" height="3" fill="#b8704a"/>
+    </svg>
+  </button>
+
+  <div class="pitch">
+    <h1>Put your iPhone anywhere.</h1>
+    <p>PinDrop is a free Mac app that sets your iPhone's location. Pick a place, send your iPhone there, and bring it back with one click.</p>
+    <a id="download" class="download" href="download.html">Download for Mac</a>
+  </div>
+
+  <div class="demo">
+    <div class="card">
+      <img id="icon" src="img/here.svg" width="40" height="40" alt="">
+      <div class="where" aria-live="off"><strong id="title">At its real location</strong><span id="detail">Click the map to pick a place</span></div>
+      <button id="pause" class="pause" aria-label="Pause demo" title="Pause demo"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" fill="currentColor"><path class="stop" d="M5 4h3.500v12H5zM11.500 4H15v12h-3.500z"/><path class="go" d="M6 3.500v13l10.500-6.500z"/></svg></button>
+      <button id="reset">Reset</button>
+      <button id="ride">Bike there</button>
+      <button id="set" class="main">Set Location</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="start">
+    <h2>From plugged in to Paris in three steps</h2>
+    <ol>
+      <li><h3>Plug in your iPhone</h3><p>PinDrop finds it and shows you where it is.</p></li>
+      <li><h3>Pick a place</h3><p>Search, click the map, or plan a drive, a bike ride or a walk.</p></li>
+      <li><h3>Reset when you're done</h3><p>Your iPhone goes back to its real location.</p></li>
+    </ol>
+    <picture class="shot"><img class="day" src="img/light.jpg" width="1800" height="1200" alt="PinDrop planning a bike ride across Paris" loading="lazy"><img class="night" src="img/dark.jpg" width="1800" height="1200" alt="PinDrop in dark mode with the iPhone set to the Eiffel Tower" loading="lazy"></picture>
+  </section>
+</main>
+<footer><span>Made by Krish Adya</span><a href="https://www.openstreetmap.org/copyright">Map data © OpenStreetMap</a><a href="https://github.com/krishadya/PinDrop">See the code on GitHub</a></footer>
+<script src="marina.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
