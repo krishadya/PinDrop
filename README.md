@@ -19,7 +19,7 @@
 
 You need a Mac with macOS 26, an iPhone or iPad with iOS 17.4 or later, and a cable.
 
-1. [Download PinDrop](https://krishadya.github.io/PinDrop/download.html), move it to Applications and open it. If macOS stops it, choose Open Anyway in System Settings, under Privacy & Security.
+1. [Download PinDrop](https://krishadya.github.io/PinDrop/download.html), drag it to Applications and open it from there. If macOS stops it, choose Open Anyway in System Settings, under Privacy & Security.
 2. Plug in your iPhone, unlock it and tap Trust.
 3. Turn on Developer Mode in Settings, under Privacy & Security.
 

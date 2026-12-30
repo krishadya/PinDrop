@@ -6,7 +6,7 @@ extension AppModel {
     /// The connected device, or what it still needs.
     var statusText: String {
         switch status {
-        case .ready(let phone): phone.name
+        case .ready(let phone): phone.isWireless ? "\(phone.name) on Wi-Fi" : phone.name
         case .checking(let phone): "Checking \(phone.name)"
         case .needsTrust: "Tap Trust on your \(device)"
         case .needsDeveloperMode: "Turn on Developer Mode"
@@ -46,7 +46,7 @@ extension AppModel.Notice {
 
     var detail: String {
         switch self {
-        case .unplugged: "Plug it back in to reset."
+        case .unplugged: "Connect it again to reset."
         case .failed(let reason): reason
         case .unsure: "Its location may have changed. Try again, or reset."
         case .routeStopped: "It's about where it stopped. Check the cable, then set a place or reset."

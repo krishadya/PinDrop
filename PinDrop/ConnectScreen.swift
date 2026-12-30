@@ -40,7 +40,7 @@ final class ConnectionModel {
         case .needsSupportFile: .settingUp
         case .ready: .ready
         }
-        guard next != target || status.phone?.modelName != found?.modelName else { return }
+        guard next != target || status.phone?.modelName != found?.modelName || status.phone?.isWireless != found?.isWireless else { return }
         target = next
         found = status.phone
         sequence?.cancel()
@@ -157,6 +157,8 @@ struct ConnectScreen: View {
 
     private var modelName: String { model.phone?.modelName ?? device }
 
+    private var isWireless: Bool { model.phone?.isWireless ?? false }
+
     private var title: String {
         switch model.stage {
         case .waiting: "Plug in your iPhone or iPad"
@@ -171,11 +173,11 @@ struct ConnectScreen: View {
     private var detail: String {
         switch model.stage {
         case .waiting: model.isTeasing ? "Nice try! Only a real cable works." : "Connect it to this Mac with a cable, and unlock it."
-        case .connecting: "Checking that everything is set. Keep it unlocked."
+        case .connecting: isWireless ? "Connecting over Wi-Fi. Keep it unlocked." : "Checking that everything is set. Keep it unlocked."
         case .needsTrust: "Unlock your \(device) and tap Trust."
         case .needsDeveloperMode: "On your \(device), open Settings > Privacy & Security > Developer Mode. It will restart."
         case .settingUp: problem.map { "\($0.replacing(", then try again", with: "")) PinDrop will try again by itself." } ?? "This takes about a minute the first time. Keep it plugged in and unlocked."
-        case .ready: "Pick anywhere in the world."
+        case .ready: isWireless ? "Connected over Wi-Fi, so you don't need the cable." : "Pick anywhere in the world."
         }
     }
 }
@@ -206,6 +208,7 @@ private struct ConnectScene: View {
     let tint: Color
     let size: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private var isWireless: Bool { model.phone?.isWireless ?? false }
     /// How far the cable is pulled from where it hangs.
     @State private var hand = CGSize.zero
     @State private var isHeld = false
@@ -223,6 +226,15 @@ private struct ConnectScene: View {
                      tint: tint, sways: model.stage == .waiting && !reduceMotion)
                 .gesture(pull(port: port, scale: scale, width: phoneWidth))
                 .pointerStyle(model.stage == .waiting ? (isHeld ? .grabActive : .grabIdle) : nil)
+                .opacity(isWireless ? 0 : 1)
+            if isWireless {
+                Image(systemName: "wifi")
+                    .font(.system(size: phoneWidth * 0.26, weight: .semibold))
+                    .foregroundStyle(tint)
+                    .symbolEffect(.variableColor.iterative, options: .repeating, isActive: model.stage != .ready && !reduceMotion)
+                    .position(x: port.x, y: port.y + 46 * scale)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
             device(width: phoneWidth)
             .frame(height: phoneHeight, alignment: .bottom)
             .keyframeAnimator(initialValue: 0.0, trigger: model.bump) { [reduceMotion] view, y in

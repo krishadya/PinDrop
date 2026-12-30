@@ -14,6 +14,8 @@ nonisolated struct Phone: Identifiable, Equatable, Sendable {
     /// Apple's own code for the model, such as "iPhone15,2".
     var identifier: String?
     var isConnected: Bool
+    /// Xcode can also reach a device over Wi-Fi.
+    var isWireless = false
     var isTrusted: Bool
     /// Nil until the Mac has been able to ask the phone.
     var isDeveloperModeOn: Bool?
@@ -141,6 +143,7 @@ nonisolated struct DeviceService: Sendable {
                          model: hardware.lazy.compactMap(\.marketingName).first,
                          identifier: hardware.lazy.compactMap(\.productType).first,
                          isConnected: transport != nil && state != "unavailable" && boot != "shutdown",
+                         isWireless: transport == "localNetwork",
                          isTrusted: (link?.pairingState ?? connectionProperties?.pairingState) == "paired",
                          isDeveloperModeOn: isOn)
         }

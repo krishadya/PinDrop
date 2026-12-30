@@ -27,6 +27,14 @@ struct DeviceListTests {
         #expect(PhoneStatus(found.first).readyPhone != nil)
     }
 
+    @Test func aPhoneOnWiFiIsNotCalledPluggedIn() {
+        let link = #""pairingState":"paired","state":"disconnected","transportType":"localNetwork""#
+        let found = phones(device(connection: link))
+        #expect(found.map(\.isWireless) == [true])
+        #expect(PhoneStatus(found.first).readyPhone != nil)
+        #expect(phones(device()).map(\.isWireless) == [false])
+    }
+
     @Test func readsTheOlderFields() {
         let old = #"{"identifier":"A","connectionProperties":{"pairingState":"paired","tunnelState":"connected","transportType":"wired"},"deviceProperties":{"name":"Test Phone","developerModeStatus":"enabled"},"hardwareProperties":{"deviceType":"iPhone","reality":"physical","marketingName":"iPhone 14 Pro"}}"#
         #expect(phones(old) == phones(device()))
