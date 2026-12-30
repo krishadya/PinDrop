@@ -107,6 +107,8 @@ struct ConnectScreen: View {
     let status: PhoneStatus
     /// Why the setup failed. It is tried again by itself.
     var problem: String?
+    /// Given when there is a choice between the cable and Wi-Fi.
+    var link: AppModel?
     let onReady: () -> Void
     @State private var model = ConnectionModel()
 
@@ -141,6 +143,11 @@ struct ConnectScreen: View {
             .padding(.bottom, 44)
             // So the cable can be grabbed behind the words.
             .allowsHitTesting(false)
+            if let link {
+                LinkSwitch(app: link, showsNames: true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    .padding(18)
+            }
         }
         .ignoresSafeArea()
         .onChange(of: status, initial: true) { model.show(status) }
@@ -172,7 +179,7 @@ struct ConnectScreen: View {
 
     private var detail: String {
         switch model.stage {
-        case .waiting: model.isTeasing ? "Nice try! Only a real cable works." : "Connect it to this Mac with a cable, and unlock it."
+        case .waiting: model.isTeasing ? "Nice try! Only a real cable works." : link?.usesWiFi ?? false ? "Connect it with a cable, or unlock it on the same Wi-Fi." : "Connect it to this Mac with a cable, and unlock it."
         case .connecting: isWireless ? "Connecting over Wi-Fi. Keep it unlocked." : "Checking that everything is set. Keep it unlocked."
         case .needsTrust: "Unlock your \(device) and tap Trust."
         case .needsDeveloperMode: "On your \(device), open Settings > Privacy & Security > Developer Mode. It will restart."

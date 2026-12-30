@@ -32,7 +32,11 @@ struct MapScreen: View {
             HStack(alignment: .top, spacing: 4) {
                 // Hangs from the very top of the window.
                 LampSwitch().ignoresSafeArea()
-                PhoneBadge(app: app).padding(.top, 2)
+                HStack(spacing: 8) {
+                    if app.canUseWiFi { LinkSwitch(app: app) }
+                    PhoneBadge(app: app)
+                }
+                .padding(.top, 2)
             }
             .padding(.trailing, 18)
         }

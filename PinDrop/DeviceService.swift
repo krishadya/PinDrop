@@ -57,6 +57,13 @@ nonisolated struct DeviceService: Sendable {
         self.avoidsXcode = avoidsXcode
     }
 
+    /// Only Xcode's tool can reach a device over Wi-Fi.
+    var canUseWiFi: Bool { simulatorID == nil && !avoidsXcode && Devicectl.isInstalled }
+
+    static func usable(_ phones: [Phone], overWiFi: Bool) -> [Phone] {
+        overWiFi ? phones : phones.filter { !$0.isWireless }
+    }
+
     func phones() async throws(Devicectl.Failure) -> [Phone] {
         // Simulators only exist with Xcode.
         guard simulatorID != nil || (!avoidsXcode && Devicectl.isInstalled) else { return try await direct.phones() }

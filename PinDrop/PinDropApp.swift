@@ -41,6 +41,14 @@ struct PinDropApp: App {
                     if let place = app.savable { app.places.toggleSaved(place) }
                 }
                 .keyboardShortcut("d").disabled(app.savable == nil)
+                if app.canUseWiFi {
+                    Divider()
+                    Picker("Connection", selection: $app.usesWiFi) {
+                        Text("Cable Only").tag(false)
+                        Text("Cable or Wi-Fi").tag(true)
+                    }
+                    .disabled(!app.canChangeLink)
+                }
             }
         }
 
@@ -74,7 +82,7 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             case .connect:
-                ConnectScreen(status: app.status, problem: app.setupProblem) {
+                ConnectScreen(status: app.status, problem: app.setupProblem, link: app.canUseWiFi ? app : nil) {
                     hasConnected = true
                     show(.map)
                 }

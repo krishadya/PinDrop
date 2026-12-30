@@ -33,6 +33,9 @@ struct DeviceListTests {
         #expect(found.map(\.isWireless) == [true])
         #expect(PhoneStatus(found.first).readyPhone != nil)
         #expect(phones(device()).map(\.isWireless) == [false])
+        #expect(DeviceService.usable(found, overWiFi: false).isEmpty)
+        #expect(DeviceService.usable(found, overWiFi: true) == found)
+        #expect(DeviceService.usable(phones(device()), overWiFi: false).count == 1)
     }
 
     @Test func readsTheOlderFields() {

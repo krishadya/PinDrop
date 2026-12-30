@@ -14,6 +14,17 @@ final class AppModel {
     }
 
     private(set) var phones: [Phone] = []
+    /// Also look for devices over Wi-Fi, not only on a cable.
+    var usesWiFi: Bool {
+        didSet {
+            guard usesWiFi != oldValue else { return }
+            store.set(usesWiFi, forKey: "usesWiFi")
+            update(everyPhone)
+        }
+    }
+    var canUseWiFi: Bool { devices.canUseWiFi }
+    /// Switching could cut off a trip or a change on its way.
+    var canChangeLink: Bool { !isBusy && !isWorking }
     private(set) var status = PhoneStatus.looking
     private(set) var isWorking = false
     /// The kind of device last connected, for naming and drawing it.
@@ -36,6 +47,8 @@ final class AppModel {
     @ObservationIgnored private let devices: DeviceService
     @ObservationIgnored private let locations = LocationService()
     @ObservationIgnored private let store: UserDefaults
+    /// Everything the Mac found, with what the chosen connection leaves out.
+    @ObservationIgnored private var everyPhone: [Phone] = []
     @ObservationIgnored private var chosenID: String?
     @ObservationIgnored private var adoptedID: String?
     /// The last place the iPhone accepted. Nil means its real location.
@@ -49,6 +62,7 @@ final class AppModel {
         self.devices = devices
         self.places = places
         self.store = store
+        usesWiFi = store.object(forKey: "usesWiFi") == nil || store.bool(forKey: "usesWiFi")
         route.onPlan = { [flight] in flight.show($0.points) }
         route.onArrive = { [weak self] in self?.arrive($0) }
     }
@@ -84,10 +98,12 @@ final class AppModel {
 
     func choose(_ phone: Phone) {
         chosenID = phone.id
-        update(phones)
+        update(everyPhone)
     }
 
-    private func update(_ found: [Phone]) {
+    private func update(_ all: [Phone]) {
+        everyPhone = all
+        let found = DeviceService.usable(all, overWiFi: usesWiFi)
         phones = found
         let connected = found.filter(\.isConnected)
         let phone = connected.first { $0.id == chosenID } ?? connected.first { PhoneStatus($0).readyPhone != nil } ?? connected.first
