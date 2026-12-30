@@ -23,6 +23,8 @@ You need a Mac with macOS 26, an iPhone or iPad with iOS 17.4 or later, and a ca
 2. Plug in your iPhone, unlock it and tap Trust.
 3. Turn on Developer Mode in Settings, under Privacy & Security.
 
+To use Wi-Fi instead of the cable, you also need Xcode 27 on your Mac, and to have plugged in your iPhone once with Xcode open.
+
 To build it yourself, open `PinDrop.xcodeproj` in Xcode 27 and press Run.
 
 ## Good to know

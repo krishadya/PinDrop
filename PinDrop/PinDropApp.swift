@@ -69,7 +69,9 @@ struct RootView: View {
     @Environment(\.openWindow) private var openWindow
     private enum Screen { case opening, connect, map }
     @State private var screen = Screen.opening
-    @AppStorage("hasConnected") private var hasConnected = false
+    /// Each new version shows the connection scene once.
+    @AppStorage("welcomedVersion") private var welcomed = ""
+    private let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1"
 
     var body: some View {
         ZStack {
@@ -78,12 +80,12 @@ struct RootView: View {
                 LaunchView {
                     guard screen == .opening else { return }
                     // The full connection scene is for the first time, or when something is missing.
-                    show(hasConnected && app.status.readyPhone != nil ? .map : .connect)
+                    show(welcomed == version && app.status.readyPhone != nil ? .map : .connect)
                 }
                 .transition(.opacity)
             case .connect:
                 ConnectScreen(status: app.status, problem: app.setupProblem, link: app.canUseWiFi ? app : nil) {
-                    hasConnected = true
+                    welcomed = version
                     show(.map)
                 }
                 .transition(.opacity.combined(with: .scale(scale: 1.04)))
@@ -91,6 +93,10 @@ struct RootView: View {
                 MapScreen(app: app)
                     .transition(.opacity)
             }
+        }
+        .onChange(of: app.usesWiFi) {
+            // Leaving Wi-Fi without a cable in: back to where it shows how to plug in.
+            if screen == .map, !app.usesWiFi, app.status.phone == nil { show(.connect) }
         }
         .onAppear {
             if app.hasShownMap { screen = .map }
@@ -100,7 +106,7 @@ struct RootView: View {
     }
 
     private func show(_ next: Screen) {
-        if next == .map { app.hasShownMap = true }
+        app.hasShownMap = next == .map
         withAnimation(.smooth(duration: 0.5)) { screen = next }
     }
 }

@@ -140,14 +140,18 @@ struct ConnectScreen: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: 560)
-            .padding(.bottom, 44)
+            .padding(.bottom, 52)
             // So the cable can be grabbed behind the words.
             .allowsHitTesting(false)
-            if let link {
-                LinkSwitch(app: link, showsNames: true)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                    .padding(18)
+            HStack(spacing: 8) {
+                if let link { LinkSwitch(app: link, showsNames: true) }
+                WiFiHelpButton(showsTitle: link == nil)
             }
+            .opacity(model.stage == .waiting ? 1 : 0)
+            .allowsHitTesting(model.stage == .waiting)
+            .accessibilityHidden(model.stage != .waiting)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 34)
         }
         .ignoresSafeArea()
         .onChange(of: status, initial: true) { model.show(status) }
@@ -166,9 +170,18 @@ struct ConnectScreen: View {
 
     private var isWireless: Bool { model.phone?.isWireless ?? false }
 
+    private var looksOnWiFi: Bool { link?.usesWiFi ?? false }
+
+    private var waitingDetail: String {
+        if model.isTeasing { return "Nice try! Only a real cable works." }
+        if looksOnWiFi { return "Unlock it on the same Wi-Fi as this Mac, or plug it in." }
+        if let place = link?.setPlace { return "It may still show \(place.name). Plug it in to reset." }
+        return "Connect it to this Mac with a cable, and unlock it."
+    }
+
     private var title: String {
         switch model.stage {
-        case .waiting: "Plug in your iPhone or iPad"
+        case .waiting: looksOnWiFi ? "Looking for your iPhone or iPad" : "Plug in your iPhone or iPad"
         case .connecting: "Found your \(modelName)"
         case .needsTrust: "Trust this Mac"
         case .needsDeveloperMode: "Turn on Developer Mode"
@@ -179,7 +192,7 @@ struct ConnectScreen: View {
 
     private var detail: String {
         switch model.stage {
-        case .waiting: model.isTeasing ? "Nice try! Only a real cable works." : link?.usesWiFi ?? false ? "Connect it with a cable, or unlock it on the same Wi-Fi." : "Connect it to this Mac with a cable, and unlock it."
+        case .waiting: waitingDetail
         case .connecting: isWireless ? "Connecting over Wi-Fi. Keep it unlocked." : "Checking that everything is set. Keep it unlocked."
         case .needsTrust: "Unlock your \(device) and tap Trust."
         case .needsDeveloperMode: "On your \(device), open Settings > Privacy & Security > Developer Mode. It will restart."
@@ -222,7 +235,7 @@ private struct ConnectScene: View {
     @State private var hasBounced = false
 
     var body: some View {
-        let phoneWidth = min(170, size.height * 0.235)
+        let phoneWidth = min(170, size.height * 0.34 - 75)
         let phoneHeight = phoneWidth * 2.05
         let top = size.height * 0.09
         let port = CGPoint(x: size.width / 2, y: top + phoneHeight)
@@ -381,11 +394,11 @@ private struct CableRig: View, Animatable {
 
     private func cablePath(to end: CGPoint, angle: Double) -> Path {
         let r = angle * .pi / 180
-        let start = CGPoint(x: -20, y: size.height * 0.72)
+        let start = CGPoint(x: -20, y: size.height * 0.69)
         return Path { p in
             p.move(to: start)
             p.addCurve(to: end,
-                       control1: CGPoint(x: size.width * 0.2, y: size.height * 0.80),
+                       control1: CGPoint(x: size.width * 0.2, y: size.height * 0.76),
                        control2: CGPoint(x: end.x - sin(r) * 95 * scale - 20, y: end.y + cos(r) * 95 * scale))
         }
     }

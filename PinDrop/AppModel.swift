@@ -14,7 +14,7 @@ final class AppModel {
     }
 
     private(set) var phones: [Phone] = []
-    /// Also look for devices over Wi-Fi, not only on a cable.
+    /// Also look for devices over Wi-Fi, not only on a cable. Off until someone chooses it.
     var usesWiFi: Bool {
         didSet {
             guard usesWiFi != oldValue else { return }
@@ -62,7 +62,7 @@ final class AppModel {
         self.devices = devices
         self.places = places
         self.store = store
-        usesWiFi = store.object(forKey: "usesWiFi") == nil || store.bool(forKey: "usesWiFi")
+        usesWiFi = store.bool(forKey: "usesWiFi")
         route.onPlan = { [flight] in flight.show($0.points) }
         route.onArrive = { [weak self] in self?.arrive($0) }
     }
